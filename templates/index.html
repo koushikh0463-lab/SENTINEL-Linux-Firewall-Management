@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Sentinel | Linux Firewall Management</title>
+    <link rel="icon" type="image/svg+xml"
+      href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <h2>🛡 SENTINEL</h2>
+            <small>Linux Security System</small>
+        </div>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#firewall">Firewall Management</a>
+            <a href="#ip-management">IP Management</a>
+            <a href="#ports">Port Management</a>
+            <a href="#network">Network Monitoring</a>
+            <a href="#threats">Threat Detection</a>
+            <a href="#logs">Security Logs</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <small>Sentinel Security v1.0</small>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div>
+                <h1>Security Dashboard</h1>
+                <p>Linux Firewall and Network Protection</p>
+            </div>
+
+            <div class="system-status">
+                <span>●</span> System Monitoring
+            </div>
+
+        </header>
+
+
+        <!-- DASHBOARD OVERVIEW -->
+
+        <section id="dashboard">
+
+            <h2>System Overview</h2>
+
+            <div class="stats-grid">
+
+                <div class="card">
+                    <span>Firewall Status</span>
+                    <h2 id="firewallStatus">Loading...</h2>
+                    <small>UFW protection</small>
+                </div>
+
+                <div class="card">
+                    <span>Listening Ports</span>
+                    <h2 id="openPorts">0</h2>
+                    <small>Active listening ports</small>
+                </div>
+
+                <div class="card">
+                    <span>Network Connections</span>
+                    <h2 id="connections">0</h2>
+                    <small>Current connections</small>
+                </div>
+
+                <div class="card">
+                    <span>Security Events</span>
+                    <h2 id="events">0</h2>
+                    <small>Recorded events</small>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- FIREWALL MANAGEMENT -->
+
+        <section class="panel" id="firewall">
+
+            <h2>Firewall Management</h2>
+
+            <p>Control your Linux UFW firewall.</p>
+
+            <div class="port-controls">
+
+                <button onclick="controlFirewall('enable')">
+                    Enable Firewall
+                </button>
+
+                <button onclick="controlFirewall('disable')">
+                    Disable Firewall
+                </button>
+
+                <button onclick="loadStatus()">
+                    Refresh Status
+                </button>
+
+            </div>
+
+            <p id="actionMessage"></p>
+
+        </section>
+
+
+        <!-- IP MANAGEMENT -->
+
+        <section class="panel" id="ip-management">
+
+            <div class="network-toolbar">
+
+                <div>
+                    <h2>IP Address Management</h2>
+                    <p>Block and unblock public IP addresses using UFW.</p>
+                </div>
+
+                <button onclick="loadBlockedIPs()">
+                    Refresh IP List
+                </button>
+
+            </div>
+
+            <div class="port-controls">
+
+                <input
+                    type="text"
+                    id="ipAddress"
+                    placeholder="Enter public IP address"
+                    autocomplete="off"
+                >
+
+                <button onclick="blockIp()">
+                    Block IP
+                </button>
+
+            </div>
+
+            <p id="ipMessage" role="status" aria-live="polite"></p>
+
+            <div class="network-summary">
+
+                <div class="card">
+                    <span>Blocked IP Addresses</span>
+                    <h2 id="blockedIpCount">0</h2>
+                    <small>Active UFW deny rules</small>
+                </div>
+
+            </div>
+
+            <div class="network-table-wrapper">
+
+                <table class="network-table">
+
+                    <thead>
+                        <tr>
+                            <th>Firewall Rule</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="blockedIpTableBody">
+
+                        <tr>
+                            <td colspan="2">
+                                Loading blocked IP addresses...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- PORT MANAGEMENT -->
+
+        <section class="panel" id="ports">
+
+            <h2>Port Management</h2>
+
+            <p>Allow or deny inbound TCP port access.</p>
+
+            <div class="port-controls">
+
+                <input
+                    type="number"
+                    id="portNumber"
+                    placeholder="Enter port number"
+                    min="1"
+                    max="65535"
+                >
+
+                <button onclick="managePort('allow')">
+                    Allow Port
+                </button>
+
+                <button onclick="managePort('deny')">
+                    Deny Port
+                </button>
+
+            </div>
+
+            <p id="portMessage"></p>
+
+            <div class="rules-container">
+
+                <h3>Current Firewall Rules</h3>
+
+                <ul id="rulesList">
+                    <li>Loading firewall rules...</li>
+                </ul>
+
+            </div>
+
+        </section>
+
+
+        <!-- NETWORK MONITORING -->
+
+        <section class="panel" id="network">
+
+            <div class="network-toolbar">
+
+                <div>
+                    <h2>Network Monitoring</h2>
+                    <p>Monitor active TCP and UDP connections.</p>
+                </div>
+
+                <button onclick="loadNetworkConnections()">
+                    Refresh
+                </button>
+
+            </div>
+
+            <div class="network-summary">
+
+                <div class="card">
+                    <span>Total Connections</span>
+                    <h2 id="totalConnections">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>Established</span>
+                    <h2 id="establishedConnections">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>Listening</span>
+                    <h2 id="listeningConnections">0</h2>
+                </div>
+
+            </div>
+
+            <p id="networkMessage"></p>
+
+            <div class="network-table-wrapper">
+
+                <table class="network-table">
+
+                    <thead>
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Local IP</th>
+                            <th>Local Port</th>
+                            <th>Remote IP</th>
+                            <th>Remote Port</th>
+                            <th>Status</th>
+                            <th>Process</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="networkTableBody">
+
+                        <tr>
+                            <td colspan="7">
+                                Loading network connections...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- AUTOMATIC THREAT DETECTION -->
+
+        <section class="panel" id="threats">
+
+            <div class="network-toolbar">
+
+                <div>
+                    <h2>Automatic Threat Detection</h2>
+                    <p>Identify potentially suspicious network activity.</p>
+                </div>
+
+                <button onclick="loadThreats()">
+                    Refresh Threats
+                </button>
+
+            </div>
+
+            <div class="network-summary">
+
+                <div class="card">
+                    <span>Total Threats</span>
+                    <h2 id="totalThreats">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>High Severity</span>
+                    <h2 id="highThreats">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>Medium Severity</span>
+                    <h2 id="mediumThreats">0</h2>
+                </div>
+
+            </div>
+
+            <p id="threatMessage">
+                Loading threat information...
+            </p>
+
+            <div class="network-table-wrapper">
+
+                <table class="network-table">
+
+                    <thead>
+                        <tr>
+                            <th>Threat Type</th>
+                            <th>Severity</th>
+                            <th>Source IP</th>
+                            <th>Port</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="threatTableBody">
+
+                        <tr>
+                            <td colspan="5">
+                                Loading threats...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY ACTIVITY LOGS -->
+
+        <section class="panel" id="logs">
+
+            <div class="network-toolbar">
+
+                <div>
+                    <h2>Security Activity Logs</h2>
+                    <p>History of firewall and security events.</p>
+                </div>
+
+                <button onclick="loadSecurityLogs()">
+                    Refresh Logs
+                </button>
+
+            </div>
+
+            <div class="network-summary">
+
+                <div class="card">
+                    <span>Total Logs</span>
+                    <h2 id="totalSecurityLogs">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>Successful Events</span>
+                    <h2 id="successfulLogs">0</h2>
+                </div>
+
+                <div class="card">
+                    <span>Failed Events</span>
+                    <h2 id="failedLogs">0</h2>
+                </div>
+
+            </div>
+
+            <p id="logsMessage"></p>
+
+            <div class="network-table-wrapper">
+
+                <table class="network-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Event Type</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Timestamp</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="securityLogsBody">
+
+                        <tr>
+                            <td colspan="5">
+                                Loading security logs...
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+
+        <footer class="footer">
+
+            <p>
+                SENTINEL Linux Firewall Management System
+            </p>
+
+            <small>
+                Defensive Network Monitoring and Security
+            </small>
+
+        </footer>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
